@@ -20,6 +20,8 @@ struct DesktopWorkspace: View {
         return sides.count == 2 && sides[1] > 0 ? sides[0] / sides[1] : 1.6
     }
     @State private var panel: Panel?
+    @State private var showGuide = false
+    @AppStorage("desktop.mirrorGuideSeen") private var guideSeen = false
     @State private var keyboard = false
     @State private var draft = ""
     @State private var adaptiveCollapsed = false
@@ -63,10 +65,10 @@ struct DesktopWorkspace: View {
                     }
                     if split {
                         HStack {
-                            dockButton("ellipsis.circle", "Session Settings") { toggle(.controls) }
+                            splitTool("slider.horizontal.3", "Session Settings") { toggle(.controls) }
                             Spacer()
-                            dockButton("arrow.up.left.and.arrow.down.right", "Full Screen") { immersive = true }
-                            dockButton("keyboard", keyboard ? "Hide Keyboard" : "Show Keyboard", active: keyboard) { toggleKeyboard() }.disabled(observing)
+                            splitTool("arrow.up.left.and.arrow.down.right", "Full Screen") { immersive = true }
+                            splitTool("keyboard", keyboard ? "Hide Keyboard" : "Show Keyboard") { toggleKeyboard() }.disabled(observing)
                         }.padding(.horizontal)
                         if keyboard { composer; Spacer(minLength: 0) }
                         else { padView.disabled(observing) }
@@ -125,6 +127,7 @@ struct DesktopWorkspace: View {
         .alert("Picture in Picture couldn’t start", isPresented: Binding(get: { session.pictureInPicture.failed }, set: { session.pictureInPicture.failed = $0 })) {
             Button("OK", role: .cancel) {}
         }
+        .sheet(isPresented: $showGuide) { SessionQuickGuide(mirror: true) }
         .preferredColorScheme(.dark)
         .statusBarHidden(true)
         .onAppear {
@@ -132,6 +135,7 @@ struct DesktopWorkspace: View {
                 ready: { [weak session] in session?.connected == true },
                 pause: { [weak session] in session?.mirrorVideo.paused = $0 },
                 stop: { [weak session] in session?.stop() })
+            if !guideSeen { guideSeen = true; showGuide = true }
             configure()
             session.onMirrorClick = { point, token in
                 guard !adaptive, !observing, scenePhase == .active, connection.connected,
@@ -167,6 +171,16 @@ struct DesktopWorkspace: View {
             if let shareImage { DesktopImageShare(image: shareImage) }
         }
         .alert("Couldn’t Capture Screen", isPresented: $screenshotError) { Button("OK", role: .cancel) {} }
+    }
+
+    private func splitTool(_ symbol: String, _ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(systemName: symbol)
+                Text(title).font(.caption2).multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+        }.buttonStyle(.plain)
     }
 
     private var padView: some View {
@@ -278,6 +292,7 @@ struct DesktopWorkspace: View {
             }.buttonStyle(.plain)
             switch active {
             case .controls:
+                Button("Control Guide", systemImage: "hand.draw") { panel = nil; showGuide = true }
                 Button("Picture in Picture", systemImage: "pip.enter") { session.pictureInPicture.start() }
                     .disabled(!session.pictureInPicture.possible || session.pictureInPicture.active)
                 if !session.pictureInPicture.possible && !session.pictureInPicture.active {

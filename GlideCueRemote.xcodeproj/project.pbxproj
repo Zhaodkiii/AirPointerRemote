@@ -72,13 +72,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		C300000000000000000000EF /* Internal review materials */ = {
+		C300000000000000000000EF /* Exceptions for "iPhone" folder in "GlideCue Remote iPhone" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				"AirPointer Remote iPhone 体验评审与改版方案.docx",
-				"AirPointer Remote iPhone 体验评审与改版方案.md",
 				"AirPointer Remote iPhone 参考作品拆解与全页面按钮设计.md",
 				"AirPointer Remote iPhone 控件精简定稿.md",
+				"AirPointer Remote iPhone 体验评审与改版方案.docx",
+				"AirPointer Remote iPhone 体验评审与改版方案.md",
 				"iPhone 运行录屏关键帧.zip",
 				"review-images/connection-home.png",
 				"review-images/implemented-iphone.jpg",
@@ -136,7 +136,9 @@
 		};
 		C30000000000000000000002 /* iPhone */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (C300000000000000000000EF /* Internal review materials */,);
+			exceptions = (
+				C300000000000000000000EF /* Exceptions for "iPhone" folder in "GlideCue Remote iPhone" target */,
+			);
 			path = iPhone;
 			sourceTree = "<group>";
 		};

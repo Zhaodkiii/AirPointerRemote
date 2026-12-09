@@ -232,7 +232,6 @@ struct ContentView: View {
     private var connectionHome: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Connect to a Mac").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 SystemDesktopHome(connection: connection)
             }
             .padding(.vertical, 8)

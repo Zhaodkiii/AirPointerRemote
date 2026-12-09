@@ -15,6 +15,8 @@ struct SystemDesktopHome: View {
     @StateObject private var discovery = DesktopDiscovery()
     @AppStorage("desktop.computers") private var stored = Data()
     @State private var address = ""
+    @AppStorage("desktop.discoveryIntroduced") private var introduced = false
+    @State private var showDiscoveryGuide = false
     @State private var manual = false
     @State private var removal: DesktopComputer?
     @State private var selection: LoginTarget?
@@ -32,7 +34,8 @@ struct SystemDesktopHome: View {
     private func row(_ item: DesktopComputer, saved: Bool) -> some View {
         Button { selection = LoginTarget(computer: item, autoConnect: true) } label: {
             HStack(spacing: 12) {
-                Image(systemName: "laptopcomputer").foregroundStyle(Color.accentColor)
+                Image(systemName: "laptopcomputer").foregroundStyle(.teal)
+                    .frame(width: 42, height: 42).background(.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 11))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.name).font(.subheadline.weight(.semibold))
                     if saved {
@@ -59,20 +62,34 @@ struct SystemDesktopHome: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Picker("Desktop Mode", selection: $mirror) {
-                Text("iPhone Desktop").tag(false)
-                Text("Mirror Mac Screen").tag(true)
-            }.pickerStyle(.segmented)
-            Text(mirror ? "Mirroring shows the same desktop on your Mac and iPhone." : "A private desktop fits your iPhone. The Mac display goes dark until you disconnect.")
-                .font(.subheadline).foregroundStyle(.secondary)
+            DesktopModeCard(mirror: $mirror)
+            if !introduced && computers.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Connect for the first time", systemImage: "network").font(.headline)
+                    Text("Prepare Screen Sharing, then look for your Mac on this network.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    Button("Set Up & Find Mac") { showDiscoveryGuide = true }
+                        .buttonStyle(.borderedProminent)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(.background, in: RoundedRectangle(cornerRadius: 18))
+            }
             if !computers.isEmpty {
                 Text("My Macs").font(.headline).accessibilityAddTraits(.isHeader)
                 ForEach(computers) { row($0, saved: true) }
             }
-            if !nearby.isEmpty || computers.isEmpty {
+            if introduced && (!nearby.isEmpty || computers.isEmpty) {
                 Text("Macs on Your Network").font(.headline).accessibilityAddTraits(.isHeader)
                 if nearby.isEmpty {
-                    Text(discovery.status).font(.subheadline).foregroundStyle(.secondary)
+                    HStack(spacing: 12) {
+                        Image(systemName: "antenna.radiowaves.left.and.right")
+                            .foregroundStyle(.teal).frame(width: 42, height: 42)
+                            .background(.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 11))
+                        Text(discovery.status).font(.subheadline)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                    .background(.background, in: RoundedRectangle(cornerRadius: 14))
                 }
                 ForEach(nearby) { row($0, saved: false) }
             }
@@ -96,12 +113,10 @@ struct SystemDesktopHome: View {
             }
             .padding(14)
             .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
-            DisclosureGroup("Set Up Screen Sharing on Your Mac") {
-                Text("On your Mac, open System Settings → General → Sharing and turn on Screen Sharing. Allow your Mac account in the service settings. For a VNC password, enable password control there. Connect both devices to the same trusted network.")
-                    .font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
+            if introduced {
+                Button("Connection Guide", systemImage: "book.pages") { showDiscoveryGuide = true }
+                    .frame(minHeight: 44)
             }
-            .padding(14)
-            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
         }
         .fullScreenCover(item: $selection) { target in
             DesktopLogin(connection: connection, computer: target.computer, mirror: $mirror, autoConnect: target.autoConnect) {
@@ -116,7 +131,17 @@ struct SystemDesktopHome: View {
         } message: { item in
             Text("Remove the saved sign-in for \(item.name) from this iPhone?")
         }
-        .onAppear { discovery.start() }
+        .sheet(isPresented: $showDiscoveryGuide) {
+            DiscoveryGuide {
+                introduced = true
+                showDiscoveryGuide = false
+                discovery.start()
+            }.presentationDetents([.medium, .large])
+        }
+        .onAppear {
+            if !computers.isEmpty { introduced = true }
+            if introduced { discovery.start() }
+        }
         .onDisappear { discovery.stop() }
     }
 
@@ -138,6 +163,8 @@ private struct DesktopLogin: View {
     @Environment(\.scenePhase) private var phase
     @StateObject private var session = DesktopSession()
     @AppStorage("linked.autoPictureInPicture") private var automaticPiP = true
+    @AppStorage("desktop.adaptiveGuideSeen") private var adaptiveGuideSeen = false
+    @State private var adaptiveGuide = false
     @State private var highPerformance = HighPerformanceDesktop()
     @Environment(\.displayScale) private var displayScale
     @State private var account = true
@@ -164,14 +191,14 @@ private struct DesktopLogin: View {
                         .toolbar(.hidden, for: .navigationBar)
                         .overlay(alignment: .topTrailing) {
                             HStack {
-                                Button {
-                                    highPerformance.pictureInPicture.start()
+                                Menu {
+                                    Button("Control Guide", systemImage: "book.pages") { adaptiveGuide = true }
+                                    Button("Picture in Picture", systemImage: "pip.enter") { highPerformance.pictureInPicture.start() }
+                                        .disabled(!highPerformance.pictureInPicture.possible || highPerformance.pictureInPicture.active)
                                 } label: {
-                                    Image(systemName: "pip.enter").frame(width: 44, height: 44)
+                                    Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
                                         .background(.regularMaterial, in: Circle())
-                                }
-                                .accessibilityLabel("Picture in Picture")
-                                .disabled(!highPerformance.pictureInPicture.possible || highPerformance.pictureInPicture.active)
+                                }.accessibilityLabel("Session Tools")
                                 Button {
                                     highPerformance.stop()
                                     dismiss()
@@ -183,7 +210,11 @@ private struct DesktopLogin: View {
                             }
                             .padding(.trailing, 8)
                         }
-                        .onAppear { highPerformance.pictureInPicture.attach(to: highPerformance, automatic: automaticPiP) }
+                        .sheet(isPresented: $adaptiveGuide) { SessionQuickGuide(mirror: false) }
+                        .onAppear {
+                            if !adaptiveGuideSeen { adaptiveGuideSeen = true; adaptiveGuide = true }
+                            highPerformance.pictureInPicture.attach(to: highPerformance, automatic: automaticPiP)
+                        }
                         .alert("Picture in Picture couldn’t start", isPresented: Binding(get: { highPerformance.pictureInPicture.failed }, set: { highPerformance.pictureInPicture.failed = $0 })) {
                             Button("OK", role: .cancel) {}
                         }
@@ -229,8 +260,18 @@ private struct DesktopLogin: View {
                             }
                         }.disabled(connecting)
 
-                        if adaptive && connecting && highPerformance.session.connectionState.isConnected {
-                            Text("Signed in. Waiting for the desktop…").font(.footnote)
+                        if connecting {
+                            HStack(spacing: 12) {
+                                ProgressView()
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(computer.name).font(.headline)
+                                    if adaptive && highPerformance.session.connectionState.isConnected {
+                                        Label("Signed in. Waiting for the desktop…", systemImage: "checkmark.circle.fill")
+                                    } else {
+                                        Text("Connecting…")
+                                    }
+                                }.font(.subheadline)
+                            }.accessibilityElement(children: .combine)
                         }
                         if attempted && !connecting {
                             Text(adaptive ? highPerformance.error ?? "" : session.status).font(.subheadline).foregroundStyle(.secondary)
@@ -253,8 +294,7 @@ private struct DesktopLogin: View {
                                 connect()
                             }
                         } label: {
-                            HStack(spacing: 8) {
-                                if connecting { ProgressView().controlSize(.small) }
+                            Group {
                                 if adaptive && highPerformance.offersMirror {
                                     Text("Switch to mirroring")
                                 } else {

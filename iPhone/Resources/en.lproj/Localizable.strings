@@ -255,3 +255,24 @@
 "Show Keyboard" = "Show Keyboard";
 
 "System and window actions" = "System and window actions";
+"Connect for the first time" = "Connect for the first time";
+"Prepare Screen Sharing, then look for your Mac on this network." = "Prepare Screen Sharing, then look for your Mac on this network.";
+"Set Up & Find Mac" = "Set Up & Find Mac";
+"Connection Guide" = "Connection Guide";
+"Prepare your Mac" = "Prepare your Mac";
+"Find your Mac on Wi-Fi" = "Find your Mac on Wi-Fi";
+"On your Mac, open System Settings → General → Sharing. Turn on Screen Sharing and allow your Mac account." = "On your Mac, open System Settings → General → Sharing. Turn on Screen Sharing and allow your Mac account.";
+"Connect both devices to the same Wi-Fi. Allow Local Network access on iPhone so nearby Macs can appear." = "Connect both devices to the same Wi-Fi. Allow Local Network access on iPhone so nearby Macs can appear.";
+"Find Nearby Macs" = "Find Nearby Macs";
+"Back" = "Back";
+"Skip Guide" = "Skip Guide";
+"Control Guide" = "Control Guide";
+"Use the trackpad" = "Use the trackpad";
+"Control your fitted desktop" = "Control your fitted desktop";
+"Slide one finger on the pad to move the Mac pointer." = "Slide one finger on the pad to move the Mac pointer.";
+"Open the desktop toolbar to reach the keyboard and pointer options." = "Open the desktop toolbar to reach the keyboard and pointer options.";
+"Scroll with two fingers. Use the keyboard tool to send text." = "Scroll with two fingers. Use the keyboard tool to send text.";
+"Open Picture in Picture to keep the desktop in view when supported." = "Open Picture in Picture to keep the desktop in view when supported.";
+"Session Tools" = "Session Tools";
+"Using a VNC password?" = "Using a VNC password?";
+"Enable password control in the Mac’s Screen Sharing settings, then choose VNC Password when signing in to a mirrored desktop." = "Enable password control in the Mac’s Screen Sharing settings, then choose VNC Password when signing in to a mirrored desktop.";
